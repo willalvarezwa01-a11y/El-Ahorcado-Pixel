@@ -46,9 +46,9 @@ jobs:
 
       - name: Preparar proyecto Android universal con Capacitor 7
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets
           if [ ! -d "android" ]; then
-            npx --yes cap add android
+            ./node_modules/.bin/cap add android
           fi
 
           # Asegurar compatibilidad universal (Android 6.0 API 23 hasta Android 15/16+)
@@ -65,10 +65,9 @@ jobs:
           fi
 
           # Generar iconos y splash screen de la app Android desde assets/
-          npm install --no-save --legacy-peer-deps @capacitor/assets
-          npx --yes capacitor-assets generate --android
+          ./node_modules/.bin/capacitor-assets generate --android
 
-          npx --yes cap sync android
+          ./node_modules/.bin/cap sync android
 
       - name: Compilar APK universal, alinear 16KB y firmar (v1+v2+v3)
         env:

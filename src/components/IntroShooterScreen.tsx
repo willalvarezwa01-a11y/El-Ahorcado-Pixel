@@ -4,6 +4,7 @@ import { HERO_SKINS } from '../data/skins';
 import { BUILT_IN_CATEGORIES, CATEGORY_DESCRIPTIONS } from '../data/wordBank';
 import { PlayerProfile, WordEntry } from '../types/game';
 import { soundFx } from '../utils/soundFx';
+import { AppCrestLogo } from './PixelLogos';
 
 interface IntroShooterScreenProps {
   activeProfile: PlayerProfile;
@@ -251,9 +252,14 @@ export const IntroShooterScreen: React.FC<IntroShooterScreenProps> = ({
               <span>{builtInWords.length + customWordsCount} palabras listas</span>
             </div>
 
-            <h1 className="font-pixel text-2xl sm:text-4xl font-bold text-[#f3ead8] leading-tight text-balance">
-              El Ahorcado Pixel
-            </h1>
+            <div className="flex items-center gap-3.5">
+              <AppCrestLogo className="w-12 h-12 sm:w-14 sm:h-14 border-2 border-[#2e354d] shadow-[0_3px_0_#090b11]" />
+              <div>
+                <h1 className="font-pixel text-2xl sm:text-4xl font-bold text-[#f3ead8] leading-tight text-balance">
+                  El Ahorcado Pixel
+                </h1>
+              </div>
+            </div>
 
             <p className="text-xs sm:text-base text-[#cbd5e1] max-w-xl leading-relaxed">
               Resuelve palabras secretas de Historia, Ciencia, Tecnología y más antes de agotar tus 6 vidas. Practica tu puntería arriba o reta a un amigo en duelo directo.

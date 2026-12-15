@@ -15,6 +15,7 @@ import { DuelView } from './components/DuelView';
 import { IntroShooterScreen } from './components/IntroShooterScreen';
 import { PixelGallowsCanvas } from './components/PixelGallowsCanvas';
 import { PixelKeyboard } from './components/PixelKeyboard';
+import { AppCrestLogo, CodeMasterLogo } from './components/PixelLogos';
 import {
   APP_VERSION,
   SettingsAndProfilesView,
@@ -546,13 +547,14 @@ export default function App() {
       {/* Top Bar Contract: 3 zones on desktop, ultra-compact 48px single-row on mobile */}
       <header className="border-b-2 border-[#23283b] bg-[#141723] pt-[env(safe-area-inset-top)]">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-12 md:h-16 flex items-center justify-between gap-4 md:gap-8">
-          {/* Zone 1: Single text element wordmark */}
+          {/* Zone 1: Brand mark */}
           <button
             type="button"
             onClick={() => setActiveTab('inicio')}
-            className="font-pixel text-lg sm:text-2xl font-bold tracking-tight text-amber-400 hover:text-amber-300 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2.5 font-pixel text-lg sm:text-2xl font-bold tracking-tight text-amber-400 hover:text-amber-300 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            El Ahorcado Pixel
+            <AppCrestLogo className="w-7 h-7 sm:w-8 sm:h-8" />
+            <span>El Ahorcado Pixel</span>
           </button>
 
           {/* Zone 2: Desktop 5 clean single-line navigation links */}
@@ -1130,8 +1132,9 @@ export default function App() {
       {/* Desktop Footer (hidden above mobile bottom tab bar on active play, shown cleanly at bottom) */}
       <footer className="border-t-2 border-[#23283b] bg-[#141723] mb-14 md:mb-0">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#94a3b8]">
-          <div className="font-pixel text-sm text-[#cbd5e1]">
-            CodeMaster 2026 · El Ahorcado Pixel v{APP_VERSION}
+          <div className="inline-flex items-center gap-2 font-pixel text-sm text-[#cbd5e1]">
+            <CodeMasterLogo className="w-5 h-5" />
+            <span>CodeMaster 2026 · El Ahorcado Pixel v{APP_VERSION}</span>
           </div>
           <div className="flex items-center gap-4">
             <button

@@ -64,6 +64,10 @@ jobs:
             sed -i 's|<application|<uses-permission android:name="android.permission.VIBRATE" />\n    <application|' "$MANIFEST"
           fi
 
+          # Generar iconos y splash screen de la app Android desde assets/
+          npm install --no-save --legacy-peer-deps @capacitor/assets
+          npx --yes capacitor-assets generate --android
+
           npx --yes cap sync android
 
       - name: Compilar APK universal, alinear 16KB y firmar (v1+v2+v3)

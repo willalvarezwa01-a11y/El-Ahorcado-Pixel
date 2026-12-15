@@ -229,15 +229,13 @@ export const IntroShooterScreen: React.FC<IntroShooterScreenProps> = ({
 
     if (hitSomething) {
       soundFx.playTargetHit();
-      setHits((prev) => {
-        const next = prev + 1;
-        if (next % 5 === 0) {
-          onEarnBonusHint();
-          setBonusMessage('¡+1 Pista extra ganada por buena puntería!');
-          setTimeout(() => setBonusMessage(''), 2600);
-        }
-        return next;
-      });
+      const nextHits = hits + 1;
+      setHits(nextHits);
+      if (nextHits % 5 === 0) {
+        onEarnBonusHint();
+        setBonusMessage('¡+1 Pista extra ganada por buena puntería!');
+        setTimeout(() => setBonusMessage(''), 2600);
+      }
     }
   };
 

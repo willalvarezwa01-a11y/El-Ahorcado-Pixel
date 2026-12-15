@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -23,7 +26,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Preparar Android SDK del runner
+      - name: Preparar Android SDK (Android 6.0 a Android 15/16+)
         run: |
           if [ -z "$ANDROID_HOME" ] && [ -d "/usr/local/lib/android/sdk" ]; then
             echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
@@ -33,6 +36,7 @@ jobs:
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
           fi
 
       - name: Instalar dependencias y compilar web
@@ -40,15 +44,29 @@ jobs:
           npm install --legacy-peer-deps
           npm run build
 
-      - name: Preparar proyecto Android con Capacitor
+      - name: Preparar proyecto Android universal con Capacitor 7
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           if [ ! -d "android" ]; then
             npx --yes cap add android
           fi
+
+          # Asegurar compatibilidad universal (Android 6.0 API 23 hasta Android 15/16+)
+          if [ -f "android/variables.gradle" ]; then
+            sed -i 's/minSdkVersion = .*/minSdkVersion = 23/' android/variables.gradle
+            sed -i 's/compileSdkVersion = .*/compileSdkVersion = 35/' android/variables.gradle
+            sed -i 's/targetSdkVersion = .*/targetSdkVersion = 35/' android/variables.gradle
+          fi
+
+          # Añadir permiso de vibración háptica si no existe
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q "android.permission.VIBRATE" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.VIBRATE" />\n    <application|' "$MANIFEST"
+          fi
+
           npx --yes cap sync android
 
-      - name: Compilar APK Release y firmar automáticamente
+      - name: Compilar APK universal, alinear 16KB y firmar (v1+v2+v3)
         env:
           SECRET_KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
           SECRET_KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -59,7 +77,12 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          if [ -d "$ANDROID_HOME/build-tools/35.0.0" ]; then
+            BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          else
+            BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          fi
+
           UNSIGNED_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           if [ -z "$UNSIGNED_APK" ]; then
             echo "No se encontró el APK compilado en app/build/outputs/apk/release"
@@ -69,7 +92,8 @@ jobs:
           ALIGNED_APK="app-release-aligned.apk"
           FINAL_APK="../El-Ahorcado-Pixel-CodeMaster.apk"
 
-          "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+          # Alineación compatible con dispositivos Android 15/16+ (páginas 16KB) y anteriores
+          "$BUILD_TOOLS/zipalign" -P 16 -f 4 "$UNSIGNED_APK" "$ALIGNED_APK" 2>/dev/null || "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
 
           if [ -n "$SECRET_KS_B64" ] && [ -n "$SECRET_KS_PASS" ]; then
             echo "$SECRET_KS_B64" | base64 --decode > release.jks
@@ -92,6 +116,9 @@ jobs:
           fi
 
           "$BUILD_TOOLS/apksigner" sign \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
             --ks release.jks \
             --ks-pass "pass:$KS_PASS" \
             --ks-key-alias "$KEY_ALIAS" \
@@ -99,11 +126,23 @@ jobs:
             --out "$FINAL_APK" \
             "$ALIGNED_APK"
 
+          "$BUILD_TOOLS/apksigner" verify --verbose "$FINAL_APK"
           rm -f release.jks "$ALIGNED_APK"
 
-      - name: Subir APK listo para descargar
+      - name: Subir APK en Artifacts (ZIP)
         uses: actions/upload-artifact@v4
         with:
           name: El-Ahorcado-Pixel-APK
           path: El-Ahorcado-Pixel-CodeMaster.apk
           if-no-files-found: error
+
+      - name: Publicar APK directo en Releases (sin ZIP para instalar en celular)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-latest"
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          gh release create "$TAG" "El-Ahorcado-Pixel-CodeMaster.apk" \
+            --title "El Ahorcado Pixel - APK Android Universal" \
+            --notes "APK universal firmado (v1+v2+v3) compatible desde Android 6.0 hasta Android 15/16+." \
+            || true

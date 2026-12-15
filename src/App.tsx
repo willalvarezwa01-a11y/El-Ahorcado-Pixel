@@ -544,7 +544,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#11131c] text-[#f3ead8]">
       {/* Top Bar Contract: 3 zones on desktop, ultra-compact 48px single-row on mobile */}
-      <header className="border-b-2 border-[#23283b] bg-[#141723]">
+      <header className="border-b-2 border-[#23283b] bg-[#141723] pt-[env(safe-area-inset-top)]">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-12 md:h-16 flex items-center justify-between gap-4 md:gap-8">
           {/* Zone 1: Single text element wordmark */}
           <button

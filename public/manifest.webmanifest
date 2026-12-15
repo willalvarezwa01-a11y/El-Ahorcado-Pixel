@@ -1,0 +1,11 @@
+{
+  "name": "El Ahorcado Pixel",
+  "short_name": "Ahorcado Pixel",
+  "description": "Juego clásico de El Ahorcado en pixel art detallado por CodeMaster.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11131c",
+  "theme_color": "#141723",
+  "lang": "es"
+}

@@ -1,0 +1,9 @@
+{
+  "appId": "com.codemaster.ahorcadopixel",
+  "appName": "El Ahorcado Pixel",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#11131c"
+  }
+}

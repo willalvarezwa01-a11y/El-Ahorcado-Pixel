@@ -1,0 +1,6 @@
+{
+  "name": "El Ahorcado Pixel",
+  "description": "Juego clásico de El Ahorcado en pixel art detallado con palabras predeterminadas, banco personalizable y modo duelo para jugar con amigos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
